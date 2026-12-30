@@ -1,0 +1,23 @@
+Redis is an in-memory data store that keeps its data in RAM, which makes reads and writes very fast. 
+It is often used for caching, where a slow result such as a database query is saved for a short time so the next request can skip the slow work. 
+Redis supports strings, lists, sets, hashes and sorted sets. 
+The SET command stores a value, GET reads it, and EXPIRE makes a key delete itself after a number of seconds. 
+A common use is rate limiting: a counter with INCR tracks how many requests a user made, and EXPIRE resets it every minute. 
+Because the data lives in memory, Redis can lose data on a crash unless persistence is turned on, so it is usually a cache and not the main database.
+
+A JSON Web Token, or JWT, is a signed string that proves who a user is. 
+After login, the server creates a token that contains the username and an expiry time, and signs it with a secret key kept in the .env file. 
+The browser sends the token with every request, and the server checks the signature before trusting it. 
+Nobody can change the username inside the token without the secret key, because the signature would no longer match. 
+A token should expire, for example after one hour, so a stolen token stops working. 
+Tokens must never contain passwords. 
+The secret key must never be committed to Git. 
+If the secret leaks, every token signed with it must be treated as compromised and the key replaced.
+
+A MongoDB index is a sorted list of values for one field that lets the database find documents without reading every one. 
+Without an index, a query on the user field checks the whole collection. 
+With an index, it jumps straight to the matching documents. 
+Indexes make reads faster but slow down writes slightly, because each save must update the index, and they use extra storage. 
+Add indexes to fields you search or sort by often, and not to every field. 
+The _id field is indexed automatically. In Mongoose, adding index: true to a field in the schema creates the index when the app starts. 
+A compound index covers two fields together, such as user and createdAt, and helps queries that filter by user and sort by time.

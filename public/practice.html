@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Api Practice</title>
+</head>
+<body>
+    <h1>Ai Says: </h1>
+    <p id = 'message'></p>
+    <input type="text" placeholder="Enter your prompt" id = "inputMsg" />
+    <button id = "askbtn">Ask</button>
+</body>
+
+<script>
+    const inputMsg = document.getElementById('inputMsg');
+    const askbtn = document.getElementById('askbtn');
+    const message = document.getElementById('message');
+    const query = async () => {
+        const textinput = inputMsg.value.trim();
+        message.textContent = "Thinking..."
+        const answer = await fetch('/api/query?textinput=' + encodeURIComponent(textinput));
+        const text = await answer.text()
+        message.textContent = text
+    }
+    askbtn.addEventListener('click' , query);
+    inputMsg.addEventListener('keydown' , (e) => {
+        if(e.key == "Enter"){
+            query();
+        }
+    })
+    
+</script>
+</html>

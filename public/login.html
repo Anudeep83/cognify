@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AI Assistant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/login.css">
+
+    <style>
+        /* only the new sign-in / create-account switch; everything else uses your login.css */
+        .mode-switch { display: flex; gap: 8px; margin-bottom: 18px; }
+        .mode-switch button {
+            flex: 1; padding: 8px 12px; border: 1px solid currentColor; border-radius: 8px;
+            background: transparent; color: inherit; font: inherit; cursor: pointer; opacity: 0.6;
+        }
+        .mode-switch button[aria-pressed="true"] { opacity: 1; font-weight: 700; }
+        .hint { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+    <main class="login-container">
+
+        <h1>Welcome</h1>
+        <p class="subtitle" id="subtitle">Sign in to your AI Assistant account</p>
+
+        <div class="mode-switch">
+            <button id="signInTab" type="button" aria-pressed="true">Sign in</button>
+            <button id="createTab" type="button" aria-pressed="false">Create account</button>
+        </div>
+
+        <div class="input-group">
+            <label for="userName">Username</label>
+            <input
+                id="userName"
+                type="text"
+                placeholder="Enter your username"
+                autocomplete="username"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+            >
+            <p class="hint" id="passwordHint" hidden>At least 8 characters. Username: 3 to 30 letters, numbers, dot, dash or underscore.</p>
+        </div>
+
+        <button id="loginBtn" type="button">Login →</button>
+
+        <p id="message" aria-live="polite"></p>
+
+        <p class="footer">Powered by your own RAG-based AI system</p>
+
+    </main>
+
+    <script>
+        const userName = document.getElementById("userName");
+        const password = document.getElementById("password");
+        const button = document.getElementById("loginBtn");
+        const message = document.getElementById("message");
+        const subtitle = document.getElementById("subtitle");
+        const passwordHint = document.getElementById("passwordHint");
+        const signInTab = document.getElementById("signInTab");
+        const createTab = document.getElementById("createTab");
+
+        let mode = "login";   // "login" or "register"
+
+        function setMode(next) {
+            mode = next;
+            signInTab.setAttribute("aria-pressed", mode === "login");
+            createTab.setAttribute("aria-pressed", mode === "register");
+            subtitle.textContent = mode === "login"
+                ? "Sign in to your AI Assistant account"
+                : "Create your AI Assistant account";
+            button.textContent = mode === "login" ? "Login →" : "Create account →";
+            passwordHint.hidden = mode === "login";
+            password.autocomplete = mode === "login" ? "current-password" : "new-password";
+            message.textContent = "";
+        }
+
+        async function submit() {
+            if (!userName.value.trim() || !password.value) {
+                message.textContent = "Please enter username and password.";
+                return;
+            }
+
+            message.textContent = "Please wait...";
+            button.disabled = true;
+
+            try {
+                const res = await fetch(mode === "login" ? "/auth/login" : "/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        userName: userName.value.trim(),
+                        password: password.value
+                    })
+                });
+
+                const data = await res.json().catch(() => ({}));
+
+                if (res.ok) {
+                    localStorage.setItem("user", data.userName);
+                    localStorage.setItem("token", data.token);
+                    window.location.href = "/api/ask";
+                } else {
+                    message.textContent = data.message || "Something went wrong.";
+                }
+
+            } catch (err) {
+                message.textContent = "Error: " + err.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        signInTab.addEventListener("click", () => setMode("login"));
+        createTab.addEventListener("click", () => setMode("register"));
+        button.addEventListener("click", submit);
+
+        password.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") submit();
+        });
+    </script>
+
+</body>
+</html>
