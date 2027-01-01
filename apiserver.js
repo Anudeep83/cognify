@@ -2,16 +2,16 @@ const express = require('express');
 const app = express();
 const dotenv = require('dotenv')
 const mongoose = require('mongoose')
-const loginRoute = require('./Routes/loginRoute')
-const apiModel = require('./SchemaModel/apimodel')
+const loginRoute = require('./src/Routes/loginRoute')
+const apiModel = require('./src/SchemaModel/apimodel')
 const path = require("path");
-const Fact = require('./SchemaModel/factModel')
+const Fact = require('./src/SchemaModel/factModel')
 const multer = require('multer')
-const Chunk = require('./SchemaModel/chunkModel')
+const Chunk = require('./src/SchemaModel/chunkModel')
 const { PDFParse } = require('pdf-parse')
-const Task = require('./SchemaModel/taskModel')
-const requireAuth = require('./Middleware/auth')
-const { hybridSearch } = require('./Services/search')
+const Task = require('./src/SchemaModel/taskModel')
+const requireAuth = require('./src/Middleware/auth')
+const { hybridSearch } = require('./src/Services/search')
 
 dotenv.config()
 if (!process.env.JWT_SECRET) {
@@ -654,6 +654,6 @@ app.get("/dev/tool", requireAuth, async (req, res) => {
   res.json(await runTool(req.user, name, { query }, { sources: new Set(), judge: judge !== "off" }));
 });
 
-app.listen(3000 , () => {
-    console.log("Backend running on http://localhost:3000")
+app.listen(9000 , () => {
+    console.log("Backend running on http://localhost:9000")
 })

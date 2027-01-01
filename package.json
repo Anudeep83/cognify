@@ -1,14 +1,24 @@
 {
-  "name": "nodepractice",
+  "name": "cognify",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "main": "apiserver.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node apiserver.js",
+    "dev": "nodemon apiserver.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "keywords": [
+    "ai-assistant",
+    "rag",
+    "gemini",
+    "agentic-ai",
+    "document-search"
+  ],
+  "license": "UNLICENSED",
+  "description": "AI-powered personal assistant with RAG, persistent memory and tool calling",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
@@ -21,5 +31,8 @@
     "mysql2": "^3.23.1",
     "pdf-parse": "^2.4.5",
     "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.15"
   }
 }
